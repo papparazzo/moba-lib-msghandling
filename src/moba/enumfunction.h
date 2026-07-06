@@ -562,6 +562,50 @@ inline Function getAlternativeFunction(const Function s) {
     }
 }
 
+inline bool isSoundFunction(const Function f) {
+    switch(f) {
+        case Function::SOUND:
+        case Function::HORN:
+        case Function::CONDUCTOR_WHISTLE:
+        case Function::WHISTLE_LONG:
+        case Function::BELL:
+        case Function::AIR_PUMP:
+        case Function::BRAKE_SQUEALING:
+        case Function::GRATE_SHAKING:
+        case Function::GENERATOR:
+        case Function::OPERATING_SOUNDS:
+        case Function::SHOVELING_COAL:
+        case Function::DOORS_CLOSING:
+        case Function::BLOWERS:
+        case Function::SHOVELING_COAL_2:
+        case Function::GRATE_SHAKING_2:
+        case Function::RAIL_JOINTS:
+        case Function::COUPLING_UNCOUPLING_SOUND:
+        case Function::SPEECH_OUTPUT:
+        case Function::INJECTOR:
+        case Function::PANTO_SOUND_UP_DOWN:
+        case Function::STATION_ANNOUNCEMENT:
+        case Function::FEED_WATER_PUMP:
+        case Function::COMPRESSED_AIR:
+        case Function::HORN_SHORT:
+        case Function::WHISTLE_SHORT:
+        case Function::STATION_ANNOUNCEMENT_2:
+        case Function::DOORS_CLOSING_2:
+        case Function::COUPLING_UNCOUPLING_SOUND_2:
+        case Function::BUFFERS_STRIKING:
+        case Function::SPEECH_OUTPUT_2:
+        case Function::CYLINDER_STEAM:
+        case Function::COMPRESSED_AIR_2:
+        case Function::RADIO_DIALOG:
+        case Function::PLATFORM_ANNOUNCEMENT:
+        case Function::CAB_CONVERSATION:
+        case Function::SANDING:
+            return true;
+
+        default:
+            return false;
+    }
+}
 inline Function getFollowupFunction(const Function f) {
     switch(f) {
         case Function::CONDUCTOR_WHISTLE:
