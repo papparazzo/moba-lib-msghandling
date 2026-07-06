@@ -567,6 +567,6 @@ inline Function getFollowupFunction(const Function f) {
         case Function::CONDUCTOR_WHISTLE:
             return Function::DOORS_CLOSING;
         default:
-            throw moba::UnsupportedOperationException{"ControllableFunction: invalid value given"};
+            return Function::NONE;
     }
 }
