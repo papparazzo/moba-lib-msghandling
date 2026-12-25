@@ -48,6 +48,7 @@ enum class ErrorId {
     OPERATION_NOT_ALLOWED,
     SETTING_NOT_ALLOWED,
     INVALID_VALUE_GIVEN,
+    INCORRECT_CONFIGURATION
 };
 
 inline ErrorId stringToErrorIdEnum(const std::string &s) {
@@ -99,6 +100,9 @@ inline ErrorId stringToErrorIdEnum(const std::string &s) {
     if(s == "INVALID_VALUE_GIVEN") {
         return ErrorId::INVALID_VALUE_GIVEN;
     }
+    if(s == "INCORRECT_CONFIGURATION") {
+        return ErrorId::INCORRECT_CONFIGURATION;
+    }
     throw moba::UnsupportedOperationException{"ErrorId: invalid value <" + s + "> given"};
 }
 
@@ -148,6 +152,9 @@ inline std::string errorIdEnumToString(ErrorId s) {
 
         case ErrorId::INVALID_VALUE_GIVEN:
             return "INVALID_VALUE_GIVEN";
+
+        case ErrorId::INCORRECT_CONFIGURATION:
+            return "INCORRECT_CONFIGURATION";
 
         default:
             throw moba::UnsupportedOperationException{"ErrorId: invalid value given"};

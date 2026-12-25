@@ -73,13 +73,13 @@ struct ClientEchoRes final: ClientMessage {
 struct ClientError final: ClientMessage {
     static constexpr std::uint32_t MESSAGE_ID = CLIENT_ERROR;
    
-    ClientError(ErrorId errorId, std::string additionalMsg):
+    ClientError(const ErrorId errorId, std::string additionalMsg):
     errorId{errorId}, additionalMsg{std::move(additionalMsg)}
     {
     }
 
     explicit ClientError(const nlohmann::json &d) {
-        auto s = d["errorId"].get<std::string>();
+        const auto s = d["errorId"].get<std::string>();
         errorId = stringToErrorIdEnum(s);
         additionalMsg = d["additionalMsg"].get<std::string>();
     }
