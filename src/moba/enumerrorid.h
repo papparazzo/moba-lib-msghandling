@@ -29,8 +29,6 @@ enum class ErrorId {
     UNKNOWN_GROUP_ID,
     UNKNOWN_MESSAGE_ID,
 
-    DATABASE_ERROR,
-
     DATASET_NOT_LOCKED,
     DATASET_LOCKED,
     DATASET_MISSING,
@@ -43,12 +41,10 @@ enum class ErrorId {
 
     NO_DEFAULT_GIVEN,
 
-    SAME_ORIGIN_NEEDED,
-
     OPERATION_NOT_ALLOWED,
     SETTING_NOT_ALLOWED,
     INVALID_VALUE_GIVEN,
-    INCORRECT_CONFIGURATION
+    INCORRECT_CONFIGURATION,
 };
 
 inline ErrorId stringToErrorIdEnum(const std::string &s) {
@@ -60,9 +56,6 @@ inline ErrorId stringToErrorIdEnum(const std::string &s) {
     }
     if(s == "UNKNOWN_MESSAGE_ID") {
         return ErrorId::UNKNOWN_MESSAGE_ID;
-    }
-    if(s == "DATABASE_ERROR") {
-        return ErrorId::DATABASE_ERROR;
     }
     if(s == "DATASET_NOT_LOCKED") {
         return ErrorId::DATASET_NOT_LOCKED;
@@ -87,9 +80,6 @@ inline ErrorId stringToErrorIdEnum(const std::string &s) {
     }
     if(s == "NO_DEFAULT_GIVEN") {
         return ErrorId::NO_DEFAULT_GIVEN;
-    }
-    if(s == "SAME_ORIGIN_NEEDED") {
-        return ErrorId::SAME_ORIGIN_NEEDED;
     }
     if(s == "OPERATION_NOT_ALLOWED") {
         return ErrorId::OPERATION_NOT_ALLOWED;
@@ -117,9 +107,6 @@ inline std::string errorIdEnumToString(ErrorId s) {
         case ErrorId::UNKNOWN_MESSAGE_ID:
             return "UNKNOWN_MESSAGE_ID";
 
-        case ErrorId::DATABASE_ERROR:
-            return "DATABASE_ERROR";
-
         case ErrorId::DATASET_NOT_LOCKED:
             return "DATASET_NOT_LOCKED";
 
@@ -143,9 +130,6 @@ inline std::string errorIdEnumToString(ErrorId s) {
 
         case ErrorId::NO_DEFAULT_GIVEN:
             return "NO_DEFAULT_GIVEN";
-
-        case ErrorId::SAME_ORIGIN_NEEDED:
-            return "SAME_ORIGIN_NEEDED";
 
         case ErrorId::SETTING_NOT_ALLOWED:
             return "SETTING_NOT_ALLOWED";
