@@ -23,7 +23,6 @@
 
 #include <sys/socket.h>
 
-#include <netinet/in.h>
 #include <netdb.h>
 #include <unistd.h>
 #include <cerrno>
@@ -71,6 +70,11 @@ void Socket::init() {
         if(connect(socket, rp->ai_addr, rp->ai_addrlen) == 0 || errno == EINPROGRESS) {
             return;
         }
+
+        // Release the socket before trying the next address, but keep the reason for the exception below
+        const int error = errno;
+        close();
+        errno = error;
     }
 
     throw SocketException{std::string{"Socket creation failed: "} + strerror(errno)};

@@ -187,6 +187,8 @@ struct SystemHardwareStateChanged final: SystemMessage {
             hardwareState = HardwareState::AUTOMATIC;
         } else if(status == "SHUTDOWN") {
             hardwareState = HardwareState::SHUTDOWN;
+        } else {
+            throw moba::UnsupportedOperationException{"HardwareState: invalid value <" + status + "> given"};
         }
     }
 

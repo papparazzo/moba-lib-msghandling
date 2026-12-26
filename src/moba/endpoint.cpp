@@ -19,19 +19,64 @@
  */
 
 #include <string>
-#include <sstream>
 #include <memory>
 
 #include <sys/types.h>
 #include <sys/socket.h>
 #include <arpa/inet.h>
 
-#include "clientmessages.h"
-#include "endpoint.h"
-
+#include <array>
+#include <cerrno>
+#include <cstring>
 #include <format>
 
+#include "clientmessages.h"
+#include "endpoint.h"
 #include "shared.h"
+
+namespace {
+    // Protects against huge allocations if the header is corrupt
+    constexpr std::uint32_t MAX_MSG_SIZE = 16 * 1024 * 1024;
+
+    struct RawData {
+        std::uint32_t groupId;
+        std::uint32_t messageId;
+        std::string   data;
+    };
+
+    // Reads exactly size bytes. Even with MSG_WAITALL recv may return less, e.g. if interrupted by a signal
+    void receiveAll(const int sd, void *buffer, const std::size_t size, const std::string &what) {
+        auto *pos = static_cast<char *>(buffer);
+        std::size_t received = 0;
+
+        while(received < size) {
+            if(
+                const auto rev = recv(sd, pos + received, size - received, MSG_WAITALL);
+                rev > 0
+            ) {
+                received += static_cast<std::size_t>(rev);
+            } else if(rev == 0) {
+                throw SocketException{std::format("receive {} failed: connection closed after {} of {} bytes", what, received, size)};
+            } else if(errno != EINTR) {
+                throw SocketException{std::format("receive {} failed: {}", what, std::strerror(errno))};
+            }
+        }
+    }
+
+    RawData receiveRawData(const int sd) {
+        std::array<std::uint32_t, 3> header{};
+        receiveAll(sd, header.data(), sizeof(header), "header");
+
+        const auto size = ntohl(header[2]);
+        if(size > MAX_MSG_SIZE) {
+            throw SocketException{std::format("message size of {} bytes exceeds the limit of {} bytes", size, MAX_MSG_SIZE)};
+        }
+
+        RawData raw{.groupId = ntohl(header[0]), .messageId = ntohl(header[1]), .data = std::string(size, '\0')};
+        receiveAll(sd, raw.data.data(), size, "body");
+        return raw;
+    }
+}
 
 Endpoint::Endpoint(
     const SocketPtr &socket, const std::string &name, const std::string &description, const moba::Version &version, const MessageGroups &groups
@@ -93,60 +138,14 @@ RawMessage Endpoint::receiveMsg(const time_t timeoutSec) const {
 }
 
 RawMessage Endpoint::waitForNewMsg() const {
-    std::uint32_t d[3];
-
-    ssize_t rev;
-    // Try again on the interrupted function call
-    while((rev = recv(socket->getSocket(), d, sizeof(d), MSG_WAITALL)) == -1) {
-        if(errno != EINTR) {
-            throw SocketException{std::strerror(errno)};
-        }
-    }
-
-    if(rev < static_cast<ssize_t>(sizeof(d))) {
-        throw SocketException{"receive header failed"};
-    }
-
-    for(auto &i : d) {
-        i = ntohl(i);
-    }
-
-    std::string output;
-    output.resize(d[2]);
-
-    if(
-        const auto bytes_received = recv(socket->getSocket(), &output[0], d[2], MSG_WAITALL);
-        bytes_received < 0
-    ) {
-        return RawMessage{};
-    }
-
-    return RawMessage{d[0], d[1], nlohmann::json::parse(output)};
+    const auto [groupId, messageId, data] = receiveRawData(socket->getSocket());
+    return RawMessage{groupId, messageId, nlohmann::json::parse(data)};
 }
 
 std::string Endpoint::waitForNewMsgAsString() {
     std::scoped_lock l{m};
-    std::uint32_t d[3];
-
-    if(recv(socket->getSocket(), d, sizeof(d), MSG_WAITALL) < static_cast<ssize_t>(sizeof(d))) {
-        throw SocketException{"recv header failed"};
-    }
-
-    for(int i = 0; i < 3; ++i) {
-        d[i] = ntohl(d[i]);
-    }
-
-    std::string output;
-    output.resize(d[2]);
-
-    if(
-        const auto bytes_received = recv(socket->getSocket(), &output[0], d[2], MSG_WAITALL);
-        bytes_received < 0
-    ) {
-        return "";
-    }
-
-    return std::format("{{\"groupId\":{}, \"messageId\":{}, \"data\":{}}}", d[0], d[1], output);
+    const auto [groupId, messageId, data] = receiveRawData(socket->getSocket());
+    return std::format("{{\"groupId\":{}, \"messageId\":{}, \"data\":{}}}", groupId, messageId, data);
 }
 
 void Endpoint::sendMsg(const std::uint32_t grpId, const std::uint32_t msgId, const nlohmann::json &data) {

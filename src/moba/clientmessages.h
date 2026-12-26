@@ -88,7 +88,7 @@ struct ClientError final: ClientMessage {
     nlohmann::json getJsonDocument() const override {
         return {
             {"errorId", errorIdEnumToString(errorId)},
-            {"additonalMsg", additionalMsg},
+            {"additionalMsg", additionalMsg},
         };
     }
     
