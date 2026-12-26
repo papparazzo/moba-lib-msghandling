@@ -21,10 +21,10 @@
 #pragma once
 
 #include <memory>
+#include <format>
 #include <set>
 #include <utility>
 #include <map>
-#include <moba-common/exception.h>
 #include <moba-common/version.h>
 #include <moba-common/enumswitchstand.h>
 
