@@ -25,6 +25,7 @@
 #include <set>
 #include <utility>
 #include <map>
+1#include <moba-common/helper.h>
 #include <moba-common/version.h>
 #include <moba-common/enumswitchstand.h>
 
