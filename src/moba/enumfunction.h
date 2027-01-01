@@ -325,7 +325,7 @@ inline std::string controllableFunctionEnumToString(const Function s) {
             return "SHOVELING_COAL";
 
         case Function::DOORS_CLOSING:
-            return "DOORSCLOSING";
+            return "DOORS_CLOSING";
 
         case Function::BLOWERS:
             return "BLOWERS";
@@ -439,6 +439,14 @@ inline std::string controllableFunctionEnumToString(const Function s) {
 
 inline Function getAlternativeFunction(const Function s) {
     switch(s) {
+        case Function::STATION_ANNOUNCEMENT_2:
+            return Function::STATION_ANNOUNCEMENT;
+        case Function::STATION_ANNOUNCEMENT:
+            return Function::STATION_ANNOUNCEMENT_2;
+        case Function::SHOVELING_COAL:
+            return Function::SHOVELING_COAL_2;
+        case Function::SHOVELING_COAL_2:
+            return Function::SHOVELING_COAL;
 /*
         case Function::HORN:
             return "HORN";
@@ -606,6 +614,15 @@ inline bool isSoundFunction(const Function f) {
             return false;
     }
 }
+
+inline Function suppressSound(const Function f, const bool suppress)
+{
+    if(suppress && isSoundFunction(f)) {
+        return Function::NONE;
+    }
+    return f;
+}
+
 inline Function getFollowupFunction(const Function f) {
     switch(f) {
         case Function::CONDUCTOR_WHISTLE:
